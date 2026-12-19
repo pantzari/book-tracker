@@ -16,15 +16,15 @@ Book Tracker is a desktop app for building and browsing a personal book library.
 
 ![Vue 3](https://img.shields.io/badge/Vue.js-3-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white)
 ![Vue Router](https://img.shields.io/badge/Vue_Router-Routing-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white)
+![Open Library](https://img.shields.io/badge/Open_Library-API-A6B35A?style=for-the-badge)
+![REST API](https://img.shields.io/badge/REST_API-Open_Library-3178C6?style=for-the-badge&logo=javascript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 ![Sass](https://img.shields.io/badge/Sass-SCSS-CC6699?style=for-the-badge&logo=sass&logoColor=white)
 ![Electron](https://img.shields.io/badge/Electron-Desktop-47848F?style=for-the-badge&logo=electron&logoColor=white)
-![Open Library](https://img.shields.io/badge/Open_Library-API-A6B35A?style=for-the-badge)
-![Fetch API](https://img.shields.io/badge/Fetch_API-HTTP-3178C6?style=for-the-badge&logo=javascript&logoColor=white)
 ![localStorage](https://img.shields.io/badge/localStorage-Persistence-5A5A5A?style=for-the-badge)
 ![electron-builder](https://img.shields.io/badge/electron--builder-Packaging-2B2E3A?style=for-the-badge&logo=electron&logoColor=white)
 
-The app uses Vue 3's Composition API and `<script setup>`. Vue Router handles navigation, with hash routing in the packaged desktop app and web-history routing in the browser.
+The app uses Vue 3's Composition API and `<script setup>`. Vue Router handles navigation, with hash routing in the packaged desktop app and web-history routing in the browser. It consumes Open Library's REST API using the browser `fetch()` API.
 
 ## Download
 
@@ -63,4 +63,4 @@ The installer is written to the `release/` directory.
 
 ## Data and API notes
 
-The app stores your collection in the local app's `localStorage`. Book search, cover images, and available synopsis data are retrieved from Open Library, so those online features require an internet connection.
+The app stores your collection in the local app's `localStorage`. Book search and available synopsis data are retrieved from the Open Library REST API with HTTP requests made through `fetch()`. Cover images are loaded directly from Open Library's cover service. These online features require an internet connection.
