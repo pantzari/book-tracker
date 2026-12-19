@@ -16,7 +16,7 @@
   "build": {
     "appId": "com.booktracker.app",
     "productName": "Book Tracker",
-    "icon": "src/assets/iconBook.png",
+    "icon": "src/assets/book-256.ico",
     "directories": {
       "output": "release"
     },

@@ -6,6 +6,70 @@ body {
   margin: 0;
   font-family: "Nunito", sans-serif;
 }
+.book-cover {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  overflow: hidden;
+  background-color: #e9ded9;
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  &.is-loaded img {
+    opacity: 1;
+  }
+
+  .cover-placeholder {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    display: block;
+    background: linear-gradient(90deg, #e9ded9 25%, #f4eeeb 50%, #e9ded9 75%);
+    background-size: 200% 100%;
+    animation: cover-loading 1.2s ease-in-out infinite;
+  }
+
+  &.is-loaded .cover-placeholder {
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.2s ease,
+      visibility 0.2s ease;
+  }
+
+  &.has-error .cover-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    background: #e9ded9;
+    color: #745c43;
+    font-size: 0.65rem;
+    text-align: center;
+    animation: none;
+  }
+}
+
+@keyframes cover-loading {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-cover .cover-placeholder {
+    animation: none;
+  }
+}
+
 main {
   background-color: #b9a5a5;
   min-height: 100vh;
@@ -137,13 +201,25 @@ main {
           display: flex;
           justify-content: center;
           align-items: center;
-          img {
+
+          .library-cover,
+          .no-cover {
             width: 100%;
             max-width: 100px;
             height: 150px;
-            object-fit: cover;
             border-radius: 4px;
             box-shadow: 2px 3px 6px rgba(60, 40, 35, 0.15);
+          }
+
+          .no-cover {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            background: #e9ded9;
+            color: #745c43;
+            font-size: 0.7rem;
+            text-align: center;
           }
         }
 
@@ -349,7 +425,7 @@ dialog {
       cursor: pointer;
       transition: all 0.2s ease;
 
-      img,
+      .search-cover,
       .no-cover {
         width: 36px;
         height: 54px;
@@ -606,7 +682,7 @@ dialog {
           min-width: 0;
           padding: 8px;
 
-          .cover-container img {
+          .cover-container .library-cover {
             height: 130px;
           }
 
@@ -638,7 +714,7 @@ dialog {
     .profile-cover {
       flex-shrink: 0;
 
-      img,
+      .details-cover,
       .no-cover {
         width: 170px;
         height: 255px;
@@ -742,7 +818,7 @@ dialog {
       gap: 20px;
       padding: 20px 15px;
 
-      .profile-cover img,
+      .profile-cover .details-cover,
       .profile-cover .no-cover {
         width: 145px;
         height: 215px;

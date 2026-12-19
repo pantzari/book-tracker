@@ -1,11 +1,19 @@
-import { createRouter, createWebHistory } from "vue-router";
+import {
+  createRouter,
+  createWebHashHistory,
+  createWebHistory,
+} from "vue-router";
 
 import Home from "../views/Home.vue";
 import BookDetails from "../views/BookDetails.vue";
 
-const router = createRouter({
-  history: createWebHistory(),
+const history =
+  window.location.protocol === "file:"
+    ? createWebHashHistory()
+    : createWebHistory();
 
+const router = createRouter({
+  history,
   routes: [
     {
       path: "/",

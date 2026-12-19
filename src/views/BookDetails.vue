@@ -1,6 +1,7 @@
 <script setup>
 import { useRoute, useRouter } from "vue-router";
 import { ref, onMounted } from "vue";
+import BookCover from "../components/BookCover.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -55,10 +56,11 @@ const goBack = () => {
 
       <div class="book-profile">
         <div class="profile-cover">
-          <img
+          <BookCover
             v-if="selectedBook.cover"
             :src="selectedBook.cover"
             :alt="selectedBook.title"
+            class="details-cover"
           />
 
           <div v-else class="no-cover">No cover available</div>

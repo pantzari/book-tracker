@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch, computed } from "vue";
 import { useRouter } from "vue-router";
+import BookCover from "../components/BookCover.vue";
 
 const bookForm = ref(null);
 
@@ -9,16 +10,71 @@ const bookCover = ref("");
 const bookAuthor = ref("");
 const bookKey = ref("");
 const bookYear = ref("");
+const results = ref([]);
+const isLoading = ref(false);
+const errorMsg = ref("");
+const searchText = ref("");
+const showManual = ref(false);
 
 const router = useRouter();
 
 const books = ref(JSON.parse(localStorage.getItem("books")) || []);
 
+let searchController = null;
+let preloadedCover = null;
+
+const cancelSearch = () => {
+  searchController?.abort();
+  searchController = null;
+  isLoading.value = false;
+};
+
+const resetForm = () => {
+  cancelSearch();
+  bookTitle.value = "";
+  bookCover.value = "";
+  bookAuthor.value = "";
+  bookKey.value = "";
+  bookYear.value = "";
+  searchText.value = "";
+  results.value = [];
+  errorMsg.value = "";
+  showManual.value = false;
+};
+
 const openForm = () => {
+  resetForm();
   bookForm.value.showModal();
 };
 
+const closeForm = () => {
+  resetForm();
+  bookForm.value.close();
+};
+
 const saveBook = () => {
+  if (!bookTitle.value.trim()) {
+    errorMsg.value = "Please enter a book title.";
+    return;
+  }
+  if (!bookAuthor.value.trim()) {
+    errorMsg.value = "Please enter a book author.";
+    return;
+  }
+  const newTitle = bookTitle.value.trim().toLowerCase();
+  const newAuthor = bookAuthor.value.trim().toLowerCase();
+
+  const alreadyExists = books.value.some(
+    (book) =>
+      book.title.trim().toLowerCase() === newTitle &&
+      book.author.trim().toLowerCase() === newAuthor,
+  );
+
+  if (alreadyExists) {
+    errorMsg.value = "🍪This book is already in your library!";
+    return;
+  }
+
   books.value.push({
     id: Date.now(),
     title: bookTitle.value,
@@ -28,30 +84,13 @@ const saveBook = () => {
     year: bookYear.value,
   });
 
-  bookTitle.value = "";
-  bookCover.value = "";
-  bookAuthor.value = "";
-  bookKey.value = "";
-  bookYear.value = "";
-
-  bookForm.value.close();
+  closeForm();
 };
 
 // Close form if you click outside it
 const closeOnBackdrop = (event) => {
   if (event.target === bookForm.value) {
-    bookForm.value.close();
-
-    bookTitle.value = "";
-    bookCover.value = "";
-    bookAuthor.value = "";
-    bookKey.value = "";
-    bookYear.value = "";
-
-    searchText.value = "";
-    results.value = [];
-    errorMsg.value = "";
-    showManual.value = false;
+    closeForm();
   }
 };
 
@@ -89,21 +128,22 @@ const visibleBooks = computed(() => {
 });
 
 // Online book search
-const results = ref([]);
-const isLoading = ref(false);
-const errorMsg = ref("");
-const searchText = ref("");
-const showManual = ref(false);
-
 const searchOnline = async (text) => {
-  if (!text.trim()) return;
-
-  isLoading.value = true;
+  cancelSearch();
+  results.value = [];
   errorMsg.value = "";
+
+  const query = text.trim();
+  if (!query) return;
+
+  const controller = new AbortController();
+  searchController = controller;
+  isLoading.value = true;
 
   try {
     const response = await fetch(
-      `https://openlibrary.org/search.json?q=${encodeURIComponent(text)}&limit=10&fields=key,title,author_name,cover_i,first_publish_year`,
+      `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=10&fields=key,title,author_name,cover_i,first_publish_year`,
+      { signal: controller.signal },
     );
 
     if (!response.ok) {
@@ -117,10 +157,15 @@ const searchOnline = async (text) => {
       errorMsg.value = "No books found.";
     }
   } catch (error) {
-    errorMsg.value =
-      "Could not load books. Check your connection and try again.";
+    if (error.name !== "AbortError") {
+      errorMsg.value =
+        "Could not load books. Check your connection and try again.";
+    }
   } finally {
-    isLoading.value = false;
+    if (searchController === controller) {
+      searchController = null;
+      isLoading.value = false;
+    }
   }
 };
 
@@ -136,8 +181,25 @@ const fetchBook = (item) => {
     ? `https://covers.openlibrary.org/b/id/${item.cover_i}-M.jpg`
     : "";
 
+  if (bookCover.value) {
+    const image = new Image();
+    image.decoding = "async";
+    image.onload = () => {
+      if (preloadedCover === image) {
+        preloadedCover = null;
+      }
+    };
+    image.onerror = () => {
+      if (preloadedCover === image) {
+        preloadedCover = null;
+      }
+    };
+    preloadedCover = image;
+    image.src = bookCover.value;
+  }
+
   results.value = [];
-  showManual.value = true;
+  showManual.value = false;
 };
 
 // Navigate to book details
@@ -187,7 +249,13 @@ const viewBook = (id) => {
           @click="viewBook(book.id)"
         >
           <div class="cover-container">
-            <img :src="book.cover" alt="Book Cover" />
+            <BookCover
+              v-if="book.cover"
+              :src="book.cover"
+              alt="Book cover"
+              class="library-cover"
+            />
+            <div v-else class="no-cover">No cover</div>
           </div>
 
           <div class="info-wrapper">
@@ -258,10 +326,11 @@ const viewBook = (id) => {
       <ul class="results" v-if="results.length">
         <li v-for="item in results" :key="item.key">
           <button type="button" class="result" @click="fetchBook(item)">
-            <img
+            <BookCover
               v-if="item.cover_i"
               :src="`https://covers.openlibrary.org/b/id/${item.cover_i}-S.jpg`"
               alt=""
+              class="search-cover"
             />
 
             <span v-else class="no-cover"></span>
@@ -323,11 +392,11 @@ const viewBook = (id) => {
       </div>
 
       <div class="formBtns">
-        <button class="btn" type="button" @click="bookForm.close()">
-          Cancel
-        </button>
+        <button class="btn" type="button" @click="closeForm">Cancel</button>
 
-        <button class="btn" type="submit">Save book</button>
+        <button v-if="showManual || bookKey" class="btn" type="submit">
+          Save book
+        </button>
       </div>
     </form>
   </dialog>
