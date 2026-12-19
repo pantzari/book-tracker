@@ -26,6 +26,10 @@ Book Tracker is a desktop app for building and browsing a personal book library.
 
 The app uses Vue 3's Composition API and `<script setup>`. Vue Router handles navigation, with hash routing in the packaged desktop app and web-history routing in the browser.
 
+## Download
+
+Prebuilt Windows installers will be published on the [GitHub Releases](https://github.com/pantzari/book-tracker/releases/tag/book-tracker) page. Download the latest setup `.exe` and run it; Node.js is only needed if you want to run or build the project from source.
+
 ## Run locally
 
 Install [Node.js](https://nodejs.org/) and npm, then run:
